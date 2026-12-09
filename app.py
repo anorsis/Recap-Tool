@@ -78,8 +78,10 @@ def run(job_id: str, video: Path, glossary: str, style: str, burn: bool):
         files = {"original_srt": "original.srt", "burmese_srt": "burmese.srt"}
         if burn:
             j.update(step="ဗီဒီယိုထဲ စာတန်းထည့်နေသည်", pct=75)
-            vf = "subtitles=burmese.srt:force_style='FontName=Noto Sans Myanmar,FontSize=18,Outline=2,MarginV=30'"
-            subprocess.run(["ffmpeg", "-y", "-i", video.name, "-vf", vf, "-c:a", "copy", "output.mp4"],
+            vf = "scale=-2:'min(720,ih)',subtitles=burmese.srt:force_style='FontName=Noto Sans Myanmar,FontSize=16,Outline=2,MarginV=25'"
+            subprocess.run(["ffmpeg", "-y", "-i", video.name, "-vf", vf, "-c:v", "libx264", "-preset", "ultrafast",
+                            "-crf", "28", "-threads", "1", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart",
+                            "output.mp4"],
                            cwd=d, check=True, capture_output=True)
             files["video"] = "output.mp4"
         j.update(step="ပြီးပါပြီ", pct=100, done=True, files=files)
@@ -105,7 +107,7 @@ async def start(file: UploadFile, glossary: str = Form(""), style: str = Form("c
 
 @app.get("/api/status/{job_id}")
 def status(job_id: str):
-    return jobs.get(job_id) or JSONResponse({"error": "not found", "done": True}, 404)
+    return jobs.get(job_id) or JSONResponse({"error": "Server restart ဖြစ်သွားပါတယ် (memory ပြည့်နိုင်တယ်)။ ဗီဒီယိုတိုတိုနဲ့ ပြန်စမ်းပါ", "done": True})
 
 
 @app.get("/api/file/{job_id}/{name}")
